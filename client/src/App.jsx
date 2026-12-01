@@ -4,6 +4,7 @@ import { homePathFor, useAuth } from './auth'
 import Layout from './Layout'
 import ProtectedRoute from './ProtectedRoute'
 import Admin from './pages/Admin'
+import AdminCollectors from './pages/AdminCollectors'
 import AdminTests from './pages/AdminTests'
 import BookTest from './pages/BookTest'
 import Collector from './pages/Collector'
@@ -39,6 +40,7 @@ export default function App() {
               <Route element={<ProtectedRoute roles={['admin']} />}>
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/admin/tests" element={<AdminTests />} />
+                <Route path="/admin/collectors" element={<AdminCollectors />} />
               </Route>
               <Route element={<ProtectedRoute roles={['collector']} />}>
                 <Route path="/collector" element={<Collector />} />

@@ -1,4 +1,5 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const db = require('../../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 
@@ -24,8 +25,39 @@ function parseId(value) {
 
 // GET /admin/collectors: who can I assign?
 router.get('/collectors', async (req, res) => {
-  const result = await db.query("SELECT id, name, phone FROM users WHERE role = 'collector' ORDER BY name");
+  const result = await db.query("SELECT id, name, email, phone FROM users WHERE role = 'collector' ORDER BY name");
   res.json({ collectors: result.rows });
+});
+
+// POST /admin/collectors  { name, email, password, phone? }
+// Only collector accounts can be created here. Admin accounts are made from the terminal on purpose.
+router.post('/collectors', async (req, res) => {
+  const { name, email, password, phone } = req.body;
+
+  if (!name || !String(name).trim() || !email || !password) {
+    return res.status(400).json({ message: 'name, email and password are required' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: 'please enter a valid email address' });
+  }
+  if (String(password).length < 10) {
+    return res.status(400).json({ message: 'a collector password must be at least 10 characters' });
+  }
+
+  try {
+    const passwordHash = await bcrypt.hash(password, 10);
+    const result = await db.query(
+      `INSERT INTO users (name, email, phone, password_hash, role)
+       VALUES ($1, $2, $3, $4, 'collector')
+       RETURNING id, name, email, phone, role`,
+      [String(name).trim().slice(0, 100), email.toLowerCase(), phone ? String(phone).slice(0, 20) : null, passwordHash]
+    );
+    res.status(201).json({ collector: result.rows[0] });
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ message: 'an account with this email already exists' });
+    console.error(err.message);
+    res.status(500).json({ message: 'something went wrong' });
+  }
 });
 
 // GET /admin/bookings  (optional ?status=PLACED)

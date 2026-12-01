@@ -4,7 +4,7 @@ import { useAuth } from './auth'
 // Which links each role sees in the top bar (collectors only have one page)
 const NAV_LINKS = {
   user: [['/dashboard', 'My bookings'], ['/book', 'Book a test']],
-  admin: [['/admin', 'Bookings'], ['/admin/tests', 'Tests']],
+  admin: [['/admin', 'Bookings'], ['/admin/tests', 'Tests'], ['/admin/collectors', 'Collectors']],
 }
 
 // The top bar shown on every page after login
