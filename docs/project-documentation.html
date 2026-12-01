@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HomeLab Diagnostics - Project Documentation</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-center { content: counter(page); font: 9pt 'Segoe UI', sans-serif; color: #64748b; } }
+  @page :first { margin: 0; @bottom-center { content: none; } }
+
+  :root { --teal: #0f766e; --teal-dark: #134e4a; --teal-soft: #ecfdf5; --ink: #1e293b; --muted: #64748b; --line: #e2e8f0; --soft: #f8fafc; --amber: #b45309; --amber-soft: #fffbeb; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10.5pt/1.55 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); margin: 0; }
+
+  /* Cover */
+  .cover { height: 297mm; padding: 34mm 24mm 24mm; background: linear-gradient(160deg, var(--teal-dark), var(--teal)); color: #fff; page-break-after: always; display: flex; flex-direction: column; }
+  .cover .tag { font-size: 10pt; letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
+  .cover h1 { font-size: 38pt; line-height: 1.1; margin: 10mm 0 4mm; font-weight: 700; }
+  .cover .sub { font-size: 15pt; opacity: .92; max-width: 140mm; }
+  .cover .glance { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .cover .glance div { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 3mm; padding: 4mm; }
+  .cover .glance b { display: block; font-size: 19pt; }
+  .cover .glance span { font-size: 9pt; opacity: .9; }
+  .cover .date { margin-top: 8mm; font-size: 10pt; opacity: .8; }
+
+  /* Text */
+  h2 { color: var(--teal); font-size: 17pt; margin: 9mm 0 3mm; padding-bottom: 2mm; border-bottom: 2px solid var(--teal); break-after: avoid; }
+  h2 .n { color: var(--muted); font-weight: 400; margin-right: 2mm; }
+  h3 { font-size: 12pt; margin: 6mm 0 2mm; color: var(--teal-dark); break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 9pt Consolas, 'Courier New', monospace; background: #f1f5f9; padding: .3mm 1.2mm; border-radius: 1mm; }
+  pre { font: 8.8pt/1.5 Consolas, 'Courier New', monospace; background: #0f172a; color: #e2e8f0; padding: 4mm; border-radius: 2mm; overflow: hidden; white-space: pre-wrap; break-inside: avoid; }
+  .page-break { break-before: page; }
+  .lead { font-size: 11.5pt; color: #334155; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9.2pt; }
+  th { background: var(--teal); color: #fff; text-align: left; padding: 2mm 2.5mm; font-weight: 600; }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: var(--soft); }
+  td:first-child { font-weight: 600; }
+  table.plain td:first-child { font-weight: 400; }
+
+  /* Callouts */
+  .note { background: var(--teal-soft); border-left: 1.2mm solid var(--teal); padding: 3mm 4mm; border-radius: 0 2mm 2mm 0; margin: 3mm 0 5mm; break-inside: avoid; }
+  .warn { background: var(--amber-soft); border-left-color: var(--amber); }
+  .note b:first-child { color: var(--teal-dark); }
+  .warn b:first-child { color: var(--amber); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 3mm 0 5mm; }
+  .card { border: 1px solid var(--line); border-top: 1.2mm solid var(--teal); border-radius: 2mm; padding: 3mm 4mm; break-inside: avoid; background: #fff; }
+  .card h4 { margin: 0 0 1.5mm; font-size: 11pt; color: var(--teal-dark); }
+  .card p, .card ul { font-size: 9.2pt; margin-bottom: 1mm; }
+  figure { margin: 3mm 0 5mm; break-inside: avoid; }
+  figcaption { font-size: 8.8pt; color: var(--muted); text-align: center; margin-top: 1mm; }
+  .toc { columns: 2; column-gap: 10mm; font-size: 10.5pt; }
+  .toc div { margin-bottom: 1.5mm; break-inside: avoid; }
+  .toc span { color: var(--muted); display: inline-block; width: 8mm; }
+  .qa { break-inside: avoid; margin-bottom: 4mm; }
+  .qa .q { font-weight: 700; color: var(--teal-dark); }
+  .tick { color: var(--teal); font-weight: 700; }
+  svg text { font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="tag">Project documentation</div>
+  <h1>HomeLab<br>Diagnostics</h1>
+  <div class="sub">A full-stack website for booking home blood-sample collection and receiving lab reports online.</div>
+  <div class="glance">
+    <div><b>3</b><span>user roles: patient, collector, admin</span></div>
+    <div><b>6</b><span>database tables with enforced relationships</span></div>
+    <div><b>136</b><span>automated checks across 6 test suites</span></div>
+  </div>
+  <div class="date">Architecture, technology choices and how it works &nbsp;·&nbsp; December 2026</div>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<h2 style="margin-top:0"><span class="n">&nbsp;</span>Contents</h2>
+<div class="toc">
+  <div><span>1</span>What the project does</div>
+  <div><span>2</span>The journey of a booking</div>
+  <div><span>3</span>Architecture</div>
+  <div><span>4</span>Technology stack and why</div>
+  <div><span>5</span>Key design decisions</div>
+  <div><span>6</span>Database design</div>
+  <div><span>7</span>Backend API</div>
+  <div><span>8</span>Frontend structure</div>
+  <div><span>9</span>Security</div>
+  <div><span>10</span>Testing</div>
+  <div><span>11</span>Deployment</div>
+  <div><span>12</span>Project structure and running locally</div>
+  <div><span>13</span>Limitations and future work</div>
+  <div><span>14</span>Questions you may be asked</div>
+  <div><span>15</span>Glossary</div>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2><span class="n">1</span>What the project does</h2>
+<p class="lead">Getting a blood test normally means travelling to a lab and waiting. HomeLab Diagnostics moves that to the patient's doorstep: the patient books online, a trained collector visits their home to take the sample, the lab processes it, and the result appears in the patient's online account as a downloadable PDF.</p>
+
+<h3>The three roles</h3>
+<div class="cols">
+  <div class="card"><h4>Patient</h4>
+    <ul><li>Registers and logs in</li><li>Browses tests and prices</li><li>Saves home addresses (optional map pin)</li><li>Books tests for a date and time</li><li>Tracks progress live, cancels early</li><li>Downloads reports</li></ul></div>
+  <div class="card"><h4>Collector</h4>
+    <ul><li>Sees only their own assigned visits</li><li>Sees patient name, phone, address, map link</li><li>Reads each test's preparation notes</li><li>Marks "on the way" and "sample collected"</li></ul></div>
+  <div class="card"><h4>Admin</h4>
+    <ul><li>Manages the test catalogue and prices</li><li>Creates collector accounts</li><li>Sees all bookings, assigns collectors</li><li>Marks samples received in the lab</li><li>Uploads the report PDF</li></ul></div>
+</div>
+<div class="note"><b>Why three roles matter.</b> The same website shows three different experiences, and the <b>server</b> (not the screen) enforces who may do what. This is the central design idea of the project.</div>
+
+<!-- ============ 2 ============ -->
+<h2><span class="n">2</span>The journey of a booking</h2>
+<p>Every booking has a <b>status</b>. It can only move forward along the path below, and each move can only be made by one specific role. The server rejects anything else.</p>
+<figure>
+<svg viewBox="0 0 760 175" width="100%" role="img" aria-label="Booking status flow">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker></defs>
+  <g font-size="10.5" text-anchor="middle">
+    <g><rect x="6" y="20" width="106" height="44" rx="8" fill="#ecfdf5" stroke="#0f766e"/><text x="59" y="40" font-weight="700" fill="#134e4a">PLACED</text><text x="59" y="55" fill="#475569" font-size="9.5">Booked</text></g>
+    <g><rect x="132" y="20" width="106" height="44" rx="8" fill="#ecfdf5" stroke="#0f766e"/><text x="185" y="38" font-weight="700" fill="#134e4a" font-size="9">COLLECTOR_</text><text x="185" y="49" font-weight="700" fill="#134e4a" font-size="9">ASSIGNED</text><text x="185" y="60" fill="#475569" font-size="9">Collector chosen</text></g>
+    <g><rect x="258" y="20" width="106" height="44" rx="8" fill="#ecfdf5" stroke="#0f766e"/><text x="311" y="40" font-weight="700" fill="#134e4a">ON_THE_WAY</text><text x="311" y="55" fill="#475569" font-size="9.5">Heading to home</text></g>
+    <g><rect x="384" y="20" width="106" height="44" rx="8" fill="#ecfdf5" stroke="#0f766e"/><text x="437" y="38" font-weight="700" fill="#134e4a" font-size="9">SAMPLE_</text><text x="437" y="49" font-weight="700" fill="#134e4a" font-size="9">COLLECTED</text><text x="437" y="60" fill="#475569" font-size="9">Blood taken</text></g>
+    <g><rect x="510" y="20" width="106" height="44" rx="8" fill="#ecfdf5" stroke="#0f766e"/><text x="563" y="40" font-weight="700" fill="#134e4a">IN_LAB</text><text x="563" y="55" fill="#475569" font-size="9.5">Lab has sample</text></g>
+    <g><rect x="636" y="20" width="118" height="44" rx="8" fill="#0f766e"/><text x="695" y="38" font-weight="700" fill="#fff" font-size="9.5">REPORT_READY</text><text x="695" y="53" fill="#d1fae5" font-size="9.5">PDF downloadable</text></g>
+  </g>
+  <g stroke="#0f766e" stroke-width="1.6" marker-end="url(#ar)"><path d="M112 42H130"/><path d="M238 42H256"/><path d="M364 42H382"/><path d="M490 42H508"/><path d="M616 42H634"/></g>
+  <g font-size="9.5" text-anchor="middle" fill="#0f766e" font-weight="600">
+    <text x="59" y="92">Patient</text><text x="185" y="92">Admin</text><text x="311" y="92">Collector</text><text x="437" y="92">Collector</text><text x="563" y="92">Admin</text><text x="695" y="92">Admin</text>
+  </g>
+  <g font-size="9" text-anchor="middle" fill="#64748b">
+    <text x="59" y="105">creates</text><text x="185" y="105">assigns</text><text x="311" y="105">taps button</text><text x="437" y="105">taps button</text><text x="563" y="105">marks received</text><text x="695" y="105">uploads PDF</text>
+  </g>
+  <rect x="6" y="125" width="610" height="36" rx="8" fill="#fffbeb" stroke="#b45309" stroke-dasharray="4 3"/>
+  <text x="311" y="140" font-size="10" text-anchor="middle" fill="#b45309" font-weight="700">CANCELLED</text>
+  <text x="311" y="154" font-size="9" text-anchor="middle" fill="#92400e">The patient can cancel only while the status is PLACED or COLLECTOR_ASSIGNED. After collection it is too late.</text>
+</svg>
+<figcaption>Figure 1. Booking status flow and who performs each step.</figcaption>
+</figure>
+
+<h3>Why a strict order?</h3>
+<p>A booking is real-world work. A collector must not be able to mark a sample "collected" without having set off, and nobody may publish a report for a sample the lab never received. Encoding the order in the server (a <i>state machine</i>) makes these mistakes impossible, even if someone calls the API directly.</p>
+
+<!-- ============ 3 ============ -->
+<h2 class="page-break"><span class="n">3</span>Architecture</h2>
+<p>The system has three tiers. Each one does a single job and can be replaced or scaled independently.</p>
+<figure>
+<svg viewBox="0 0 760 215" width="100%" role="img" aria-label="Architecture diagram">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+  <g text-anchor="middle">
+    <rect x="6" y="40" width="140" height="100" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="76" y="68" font-size="12" font-weight="700" fill="#1e293b">Browser</text>
+    <text x="76" y="86" font-size="9.5" fill="#475569">Patient, collector</text><text x="76" y="99" font-size="9.5" fill="#475569">or admin on phone</text><text x="76" y="112" font-size="9.5" fill="#475569">or computer</text>
+
+    <rect x="206" y="40" width="140" height="100" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="276" y="68" font-size="12" font-weight="700" fill="#134e4a">Vercel</text>
+    <text x="276" y="86" font-size="9.5" fill="#475569">React website</text><text x="276" y="99" font-size="9.5" fill="#475569">(static files)</text><text x="276" y="112" font-size="9.5" fill="#475569">+ /api forwarding</text>
+
+    <rect x="406" y="40" width="140" height="100" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="476" y="68" font-size="12" font-weight="700" fill="#134e4a">Render</text>
+    <text x="476" y="86" font-size="9.5" fill="#475569">Express API</text><text x="476" y="99" font-size="9.5" fill="#475569">Node.js: rules,</text><text x="476" y="112" font-size="9.5" fill="#475569">security, logic</text>
+
+    <rect x="606" y="40" width="140" height="100" rx="10" fill="#0f766e"/>
+    <text x="676" y="68" font-size="12" font-weight="700" fill="#fff">Neon</text>
+    <text x="676" y="86" font-size="9.5" fill="#d1fae5">PostgreSQL</text><text x="676" y="99" font-size="9.5" fill="#d1fae5">users, bookings,</text><text x="676" y="112" font-size="9.5" fill="#d1fae5">tests, reports</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.6" marker-end="url(#ar2)"><path d="M146 82H204"/><path d="M346 82H404"/><path d="M546 82H604"/></g>
+  <g font-size="9" text-anchor="middle" fill="#475569"><text x="175" y="74">HTTPS</text><text x="375" y="74">/api/*</text><text x="575" y="74">SQL + TLS</text></g>
+  <rect x="6" y="165" width="740" height="38" rx="8" fill="#fffbeb" stroke="#b45309" stroke-dasharray="4 3"/>
+  <text x="376" y="181" font-size="10" text-anchor="middle" fill="#92400e" font-weight="700">The login cookie (httpOnly, Secure) belongs to the website's own address</text>
+  <text x="376" y="195" font-size="9" text-anchor="middle" fill="#92400e">Because the browser only ever talks to one address, login works on every browser, including iPhones.</text>
+</svg>
+<figcaption>Figure 2. The three tiers and how a request travels.</figcaption>
+</figure>
+
+<h3>What happens when a patient clicks "Confirm booking"</h3>
+<ol>
+  <li>The React page sends the chosen test IDs, address ID and time to <code>/api/bookings</code>. It sends <b>no prices</b>.</li>
+  <li>Vercel forwards the request to the Express API on Render, together with the login cookie.</li>
+  <li>The API checks the cookie's signed token, then checks that the address belongs to this patient and that every test exists and is active.</li>
+  <li>It looks up the real prices in the database, adds up the total itself, and saves the booking and its items inside one database <b>transaction</b> (all-or-nothing).</li>
+  <li>The saved booking is returned, the page moves to "My bookings", and the progress bar shows <i>Booked</i>.</li>
+</ol>
+
+<!-- ============ 4 ============ -->
+<h2 class="page-break"><span class="n">4</span>Technology stack and why</h2>
+<p>Every choice below was made for one of three reasons: it is the simplest tool that does the job, it is widely used (so help and documentation are plentiful), or it protects the data better than the alternative.</p>
+
+<h3>Frontend (what users see)</h3>
+<table>
+  <thead><tr><th style="width:17%">Technology</th><th style="width:25%">Role</th><th>Why we chose it</th><th style="width:22%">Alternatives</th></tr></thead>
+  <tbody>
+    <tr><td>React 19</td><td>Builds the screens from reusable components</td><td>Most widely used UI library; the component model suits dashboards with many repeated cards (bookings, tests); huge community.</td><td>Vue, Angular, Svelte; Next.js if search-engine pages were needed</td></tr>
+    <tr><td>Vite 8</td><td>Dev server and production bundler</td><td>Starts instantly and refreshes the browser as you type; produces small optimised files.</td><td>Webpack, Create React App (discontinued)</td></tr>
+    <tr><td>Tailwind CSS 4</td><td>Styling with small utility classes</td><td>Fast to build a consistent, mobile-friendly design without maintaining separate CSS files.</td><td>Bootstrap, Material UI, plain CSS</td></tr>
+    <tr><td>React Router 7</td><td>Different URLs show different pages; blocks pages by role</td><td>The standard router for React apps; our <code>ProtectedRoute</code> gate sends people to login or back home.</td><td>TanStack Router, Next.js routing</td></tr>
+  </tbody>
+</table>
+
+<h3>Backend (the rules and the security)</h3>
+<table>
+  <thead><tr><th style="width:17%">Technology</th><th style="width:25%">Role</th><th>Why we chose it</th><th style="width:22%">Alternatives</th></tr></thead>
+  <tbody>
+    <tr><td>Node.js</td><td>Runs JavaScript on the server</td><td>One language across the whole project, so one set of skills; handles many simultaneous requests efficiently.</td><td>Python (Django, FastAPI), Java Spring, PHP Laravel</td></tr>
+    <tr><td>Express 5</td><td>Receives requests, routes them, runs middleware</td><td>Minimal and easy to read, so every step of a request is visible. Version 5 passes errors from async code to the error handler automatically.</td><td>Fastify, NestJS, Koa</td></tr>
+    <tr><td>pg + plain SQL</td><td>Talks to PostgreSQL</td><td>Full control and clarity: every query is visible and uses placeholders (<code>$1</code>, <code>$2</code>) so injected text can never run as SQL.</td><td>ORMs such as Prisma or Sequelize</td></tr>
+    <tr><td>bcryptjs</td><td>Hashes passwords</td><td>A deliberately slow, salted one-way hash. Even if the database leaked, passwords could not be read. Pure JavaScript, so it installs everywhere.</td><td>argon2, native bcrypt</td></tr>
+    <tr><td>jsonwebtoken</td><td>Signed login tokens (JWT)</td><td>The server can trust a token without storing sessions; tampering (for example changing role to admin) breaks the signature.</td><td>Server-side sessions with Redis or the database</td></tr>
+    <tr><td>helmet</td><td>Protective HTTP headers</td><td>One line adds a standard set of browser protections and hides the framework name.</td><td>Setting headers by hand</td></tr>
+    <tr><td>express-rate-limit</td><td>Stops password guessing</td><td>Only <i>failed</i> logins count (10 per 15 min), so honest users are never locked out.</td><td>Cloudflare or API-gateway limits</td></tr>
+    <tr><td>cors, cookie-parser, dotenv</td><td>Cross-origin rules, cookie reading, configuration</td><td>Small, standard, single-purpose libraries. Secrets live in environment variables, never in code.</td><td>Built-in alternatives (more code)</td></tr>
+  </tbody>
+</table>
+
+<h3>Data, hosting and tooling</h3>
+<table>
+  <thead><tr><th style="width:17%">Technology</th><th style="width:25%">Role</th><th>Why we chose it</th><th style="width:22%">Alternatives</th></tr></thead>
+  <tbody>
+    <tr><td>PostgreSQL</td><td>The database</td><td>Our data is relational (a booking links a patient, an address, a collector and tests). Foreign keys, constraints and transactions keep the data correct even if the code has a bug.</td><td>MongoDB, MySQL, SQLite</td></tr>
+    <tr><td>Neon</td><td>Hosted PostgreSQL</td><td>Free tier, nothing to install, separate projects for practice and production data.</td><td>Supabase, Railway, AWS RDS</td></tr>
+    <tr><td>Vercel</td><td>Hosts the website</td><td>Free, fast global delivery of static files, and a built-in <code>/api</code> forwarding rule.</td><td>Netlify, Cloudflare Pages</td></tr>
+    <tr><td>Render</td><td>Hosts the API</td><td>Free tier for a Node service, deploys automatically from GitHub, health checks.</td><td>Railway, Fly.io, AWS</td></tr>
+    <tr><td>Git + GitHub</td><td>Version control</td><td>Every change is recorded; pushing to GitHub triggers automatic deployment.</td><td>GitLab, Bitbucket</td></tr>
+    <tr><td>Google Maps link</td><td>Directions for the collector</td><td>A plain link built from the address (or saved pin) needs no API key and no billing.</td><td>Maps JavaScript API, Mapbox, Leaflet</td></tr>
+    <tr><td>Node test scripts</td><td>Automated testing</td><td>Each script starts a real server, uses the real database with temporary data, and cleans up afterwards.</td><td>Jest/Vitest with Supertest</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 5 ============ -->
+<h2 class="page-break"><span class="n">5</span>Key design decisions</h2>
+<p>These are the decisions most worth explaining, because each one prevents a real problem.</p>
+<table>
+  <thead><tr><th style="width:20%">Decision</th><th style="width:36%">What we did</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>SQL database, not NoSQL</td><td>PostgreSQL with foreign keys and CHECK constraints</td><td>The database itself refuses a booking for a user that does not exist or a status that is not allowed. Bugs in code cannot corrupt the data.</td></tr>
+    <tr><td>Login token in an httpOnly cookie</td><td>The JWT is set as a cookie that JavaScript cannot read</td><td>If a malicious script ever ran on a page, it still could not steal the login. Storing tokens in <code>localStorage</code> would expose them.</td></tr>
+    <tr><td>Price calculated on the server</td><td>The browser sends only test IDs</td><td>A browser can be tampered with. If it sent prices, anyone could book a test for one rupee.</td></tr>
+    <tr><td>Ownership checks on every query</td><td>Queries filter by the logged-in user's ID; someone else's record returns <i>404</i></td><td>Prevents a patient from reading another patient's booking by changing a number in the address bar (a flaw called IDOR). 404 also hides that the record exists.</td></tr>
+    <tr><td>Roles fixed by the server</td><td>Registration always creates a <code>user</code>; collectors only via an admin; admins only from the terminal</td><td>If the registration form could choose a role, anyone could make themselves admin.</td></tr>
+    <tr><td>Transactions</td><td>A booking and its items are saved together or not at all</td><td>A crash between the two writes can never leave a booking without tests.</td></tr>
+    <tr><td>Soft delete for tests</td><td>"Delete" hides a test (<code>is_active = false</code>)</td><td>Old bookings still point to it, and history must stay intact.</td></tr>
+    <tr><td>Price snapshot</td><td>Each booking item stores the price paid at booking time</td><td>If the admin changes a price next month, past bookings keep what the patient actually paid.</td></tr>
+    <tr><td>Reports stored in the database</td><td>PDFs saved in a PostgreSQL column; reachable only through an authenticated route</td><td>Private by design: there is no public file link to leak, nothing extra to sign up for. Trade-off: not suited to very large volumes (see Section 13).</td></tr>
+    <tr><td>One address for the site and the API</td><td>Vercel forwards <code>/api/*</code> to Render</td><td>Browsers increasingly block cookies between different sites (Safari always). One address keeps login reliable on every device.</td></tr>
+    <tr><td>Custom login, not a managed service</td><td>Own register/login code</td><td>Teaches how authentication really works and keeps patient data in our own database. Managed services (Firebase, Auth0) are faster but external.</td></tr>
+    <tr><td>Refresh by polling</td><td>Dashboards re-check every 30 seconds</td><td>Simple and reliable on free hosting. Live push (WebSockets) would add complexity for little gain here.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 6 ============ -->
+<h2 class="page-break"><span class="n">6</span>Database design</h2>
+<p>Six tables. Lines show which table points to which (a <i>foreign key</i>).</p>
+<figure>
+<svg viewBox="0 0 760 335" width="100%" role="img" aria-label="Database relationships">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+  <g font-size="10" text-anchor="start">
+    <g><rect x="30" y="25" width="170" height="112" rx="8" fill="#ecfdf5" stroke="#0f766e"/><rect x="30" y="25" width="170" height="24" rx="8" fill="#0f766e"/><text x="115" y="42" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">users</text>
+      <text x="40" y="66" fill="#1e293b">id (primary key)</text><text x="40" y="82" fill="#1e293b">name, email (unique)</text><text x="40" y="98" fill="#1e293b">password_hash</text><text x="40" y="114" fill="#1e293b">role: user / admin / collector</text></g>
+    <g><rect x="295" y="25" width="180" height="112" rx="8" fill="#ecfdf5" stroke="#0f766e"/><rect x="295" y="25" width="180" height="24" rx="8" fill="#0f766e"/><text x="385" y="42" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">bookings</text>
+      <text x="305" y="66" fill="#1e293b">id, status, slot_start</text><text x="305" y="82" fill="#1e293b">user_id → users</text><text x="305" y="98" fill="#1e293b">collector_id → users</text><text x="305" y="114" fill="#1e293b">address_id → addresses</text></g>
+    <g><rect x="570" y="25" width="170" height="112" rx="8" fill="#ecfdf5" stroke="#0f766e"/><rect x="570" y="25" width="170" height="24" rx="8" fill="#0f766e"/><text x="655" y="42" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">booking_items</text>
+      <text x="580" y="66" fill="#1e293b">booking_id → bookings</text><text x="580" y="82" fill="#1e293b">test_id → tests</text><text x="580" y="98" fill="#1e293b">price (snapshot)</text><text x="580" y="114" fill="#64748b" font-size="9">primary key: both IDs</text></g>
+
+    <g><rect x="30" y="205" width="170" height="112" rx="8" fill="#f8fafc" stroke="#475569"/><rect x="30" y="205" width="170" height="24" rx="8" fill="#475569"/><text x="115" y="222" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">addresses</text>
+      <text x="40" y="246" fill="#1e293b">id, user_id → users</text><text x="40" y="262" fill="#1e293b">line1, city, pincode</text><text x="40" y="278" fill="#1e293b">lat, lng (map pin)</text><text x="40" y="294" fill="#64748b" font-size="9">deleted with its user</text></g>
+    <g><rect x="295" y="205" width="180" height="112" rx="8" fill="#f8fafc" stroke="#475569"/><rect x="295" y="205" width="180" height="24" rx="8" fill="#475569"/><text x="385" y="222" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">reports</text>
+      <text x="305" y="246" fill="#1e293b">id, booking_id → bookings</text><text x="305" y="262" fill="#1e293b">file_name, file_size</text><text x="305" y="278" fill="#1e293b">file_data (the PDF bytes)</text><text x="305" y="294" fill="#1e293b">uploaded_by → users</text></g>
+    <g><rect x="570" y="205" width="170" height="112" rx="8" fill="#f8fafc" stroke="#475569"/><rect x="570" y="205" width="170" height="24" rx="8" fill="#475569"/><text x="655" y="222" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">tests</text>
+      <text x="580" y="246" fill="#1e293b">id, name (unique)</text><text x="580" y="262" fill="#1e293b">price, description</text><text x="580" y="278" fill="#1e293b">preparation</text><text x="580" y="294" fill="#1e293b">is_active (soft delete)</text></g>
+  </g>
+  <g stroke="#475569" stroke-width="1.5" marker-end="url(#ar3)" fill="none">
+    <path d="M295 82H202"/><path d="M570 82H477" /><path d="M115 205V139"/><path d="M385 205V139"/><path d="M655 139V203"/><path d="M300 139L202 232"/>
+  </g>
+  <g font-size="9" fill="#64748b" text-anchor="middle"><text x="249" y="74">patient / collector</text><text x="523" y="74">has many</text></g>
+</svg>
+<figcaption>Figure 3. Tables and relationships. Arrows point from the table that holds the reference to the table it refers to.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:18%">Table</th><th>What it stores and the rules the database enforces</th></tr></thead>
+  <tbody>
+    <tr><td>users</td><td>Everyone who can log in. Email must be unique; role must be <code>user</code>, <code>admin</code> or <code>collector</code>; only the password <i>hash</i> is stored.</td></tr>
+    <tr><td>addresses</td><td>Saved home addresses with an optional map pin. Each belongs to one user.</td></tr>
+    <tr><td>tests</td><td>The catalogue. Unique name; price cannot be negative; <code>is_active</code> hides a test without deleting it.</td></tr>
+    <tr><td>bookings</td><td>One home-collection appointment. Status must be one of seven allowed values; <code>collector_id</code> stays empty until an admin assigns one.</td></tr>
+    <tr><td>booking_items</td><td>Which tests are in which booking (a many-to-many link). A test cannot be added twice to the same booking. Stores the price paid.</td></tr>
+    <tr><td>reports</td><td>Result PDFs for a booking: file name, size, the bytes, notes and who uploaded it. A booking may have several.</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>Migrations.</b> The whole structure lives in one file, <code>server/db/schema.sql</code>, written so it can be run repeatedly without harm (<code>IF NOT EXISTS</code>). A new database (for example production) is created with one command: <code>node db/migrate.js</code>.</div>
+
+<!-- ============ 7 ============ -->
+<h2 class="page-break"><span class="n">7</span>Backend API</h2>
+<p>The API is a set of web addresses that accept and return JSON. <b>Who</b> shows who may call it; anyone else is turned away with 401 (not logged in) or 403 (wrong role).</p>
+<table>
+  <thead><tr><th style="width:9%">Method</th><th style="width:34%">Address</th><th style="width:14%">Who</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>POST</td><td><code>/auth/register</code></td><td>Public</td><td>Create a patient account (password hashed)</td></tr>
+    <tr><td>POST</td><td><code>/auth/login</code></td><td>Public</td><td>Check credentials, set the login cookie</td></tr>
+    <tr><td>POST</td><td><code>/auth/logout</code></td><td>Anyone</td><td>Clear the cookie</td></tr>
+    <tr><td>GET</td><td><code>/auth/me</code></td><td>Logged in</td><td>Who am I? (used when the site opens)</td></tr>
+    <tr><td>GET</td><td><code>/tests</code>, <code>/tests/:id</code></td><td>Public</td><td>Browse active tests and prices</td></tr>
+    <tr><td>POST, PUT, DELETE</td><td><code>/tests</code>, <code>/tests/:id</code></td><td>Admin</td><td>Add, edit (partial updates) or hide a test</td></tr>
+    <tr><td>POST, GET</td><td><code>/addresses</code></td><td>Patient</td><td>Save and list my addresses</td></tr>
+    <tr><td>POST</td><td><code>/bookings</code></td><td>Patient</td><td>Book tests (server computes the total)</td></tr>
+    <tr><td>GET</td><td><code>/bookings</code>, <code>/bookings/:id</code></td><td>Patient</td><td>My bookings with tests and status</td></tr>
+    <tr><td>PATCH</td><td><code>/bookings/:id/cancel</code></td><td>Patient</td><td>Cancel while still allowed</td></tr>
+    <tr><td>GET</td><td><code>/reports</code></td><td>Patient</td><td>List my reports (details only)</td></tr>
+    <tr><td>GET</td><td><code>/reports/:id/download</code></td><td>Owner or admin</td><td>Download the PDF</td></tr>
+    <tr><td>GET</td><td><code>/admin/bookings</code></td><td>Admin</td><td>All bookings, optional status filter</td></tr>
+    <tr><td>PATCH</td><td><code>/admin/bookings/:id/assign</code></td><td>Admin</td><td>Assign or reassign a collector</td></tr>
+    <tr><td>PATCH</td><td><code>/admin/bookings/:id/received</code></td><td>Admin</td><td>Sample reached the lab (IN_LAB)</td></tr>
+    <tr><td>POST</td><td><code>/admin/bookings/:id/report</code></td><td>Admin</td><td>Upload a PDF; booking becomes REPORT_READY</td></tr>
+    <tr><td>GET, POST</td><td><code>/admin/collectors</code></td><td>Admin</td><td>List collectors; create a collector account</td></tr>
+    <tr><td>GET</td><td><code>/admin/users</code></td><td>Admin</td><td>List all users (no password data)</td></tr>
+    <tr><td>GET</td><td><code>/collector/bookings</code></td><td>Collector</td><td>My assigned pickups with map link</td></tr>
+    <tr><td>PATCH</td><td><code>/collector/bookings/:id/status</code></td><td>Collector</td><td>ON_THE_WAY, then SAMPLE_COLLECTED</td></tr>
+    <tr><td>GET</td><td><code>/health</code>, <code>/health/db</code></td><td>Public</td><td>Is the server up? Can it reach the database?</td></tr>
+  </tbody>
+</table>
+
+<h3>How a protected request is processed</h3>
+<pre>request  →  helmet (security headers)  →  CORS  →  read JSON / cookie
+         →  rate limiter (login and register only)
+         →  requireAuth    (is the signed token valid?)
+         →  requireRole    (is this role allowed here?)
+         →  route code     (validate input, check ownership, run SQL)
+         →  JSON response  (errors become clean JSON, never a stack trace)</pre>
+<p><b>Middleware</b> means each stage is a small function that either passes the request on or stops it. Adding a rule, for example "admins only", is one line.</p>
+
+<!-- ============ 8 ============ -->
+<h2><span class="n">8</span>Frontend structure</h2>
+<p>The website is a <b>single-page application</b>: it loads once, then swaps screens without reloading, calling the API for data.</p>
+<table>
+  <thead><tr><th style="width:26%">Piece</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td><code>api.js</code></td><td>The only code that talks to the backend. Always sends the login cookie; turns error replies into readable messages; handles PDF upload and download.</td></tr>
+    <tr><td><code>AuthContext.jsx</code></td><td>Remembers who is logged in. When the site opens it asks <code>/auth/me</code>, so refreshing the page does not log you out.</td></tr>
+    <tr><td><code>ProtectedRoute.jsx</code></td><td>A gate: not logged in goes to login; wrong role goes home. The server still enforces everything; this is for good behaviour.</td></tr>
+    <tr><td><code>Layout.jsx</code></td><td>The top bar, with links that depend on the role.</td></tr>
+    <tr><td>Patient pages</td><td><b>Book a test</b> (tests, address with optional "use my location", date and time, estimated total) and <b>My bookings</b> (progress bar, cancel, report downloads, auto-refresh every 30 seconds).</td></tr>
+    <tr><td>Admin pages</td><td><b>Bookings</b> (filters, assign collector, mark received, upload PDF), <b>Tests</b> (add, change price, hide), <b>Collectors</b> (create with a generated password, list).</td></tr>
+    <tr><td>Collector page</td><td>Large phone-friendly cards with tap-to-call, "Open in Maps", preparation notes, and only the next valid button.</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>React ideas used.</b> <i>State</i> (values that redraw the page when they change), <i>effects</i> (run code after a page appears, such as fetching data), <i>context</i> (share "who is logged in" with every page) and <i>components</i> (each page is a function that returns the screen).</div>
+
+<!-- ============ 9 ============ -->
+<h2><span class="n">9</span>Security</h2>
+<p>Medical data is sensitive, so security was designed in from the start, and each protection is covered by an automated test.</p>
+<table>
+  <thead><tr><th style="width:22%">Risk</th><th style="width:40%">Protection</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>Stolen database</td><td>Passwords stored only as salted bcrypt hashes</td><td><code>auth.js</code></td></tr>
+    <tr><td>Forged login</td><td>Tokens signed with a secret kept in environment variables; 7-day expiry; secret length checked in production</td><td><code>auth.js</code>, <code>index.js</code></td></tr>
+    <tr><td>Stolen token via script</td><td>httpOnly cookie; <code>Secure</code> in production; <code>SameSite=Lax</code></td><td>cookie options</td></tr>
+    <tr><td>Password guessing</td><td>10 failed logins per 15 minutes per address; 20 registrations per hour</td><td><code>express-rate-limit</code></td></tr>
+    <tr><td>Privilege escalation</td><td>Roles checked by the server on every protected route; role never accepted from the browser</td><td><code>middleware/auth.js</code></td></tr>
+    <tr><td>Seeing others' data (IDOR)</td><td>Queries filtered by the logged-in user; others' records return 404; collectors see only their own bookings</td><td>all routes</td></tr>
+    <tr><td>SQL injection</td><td>Parameterised queries only (<code>$1</code>, <code>$2</code>), never string joining</td><td>all SQL</td></tr>
+    <tr><td>Price tampering</td><td>Prices and totals computed on the server</td><td><code>bookings.js</code></td></tr>
+    <tr><td>Malicious uploads</td><td>Must start with <code>%PDF-</code>, size limit 5 MB, file name cleaned, correct content type</td><td><code>admin.js</code></td></tr>
+    <tr><td>Report leakage</td><td>No public file links; owner-or-admin download only; <code>no-store</code> caching and <code>nosniff</code> headers</td><td><code>reports.js</code></td></tr>
+    <tr><td>Database eavesdropping</td><td>Encrypted connection with full certificate verification (<code>verify-full</code>)</td><td><code>db/index.js</code></td></tr>
+    <tr><td>Browser attacks</td><td>Helmet security headers; CORS allows only the site's own address; errors never expose internals</td><td><code>index.js</code></td></tr>
+    <tr><td>Misconfiguration</td><td>The server refuses to start if a required secret is missing</td><td><code>index.js</code></td></tr>
+    <tr><td>Leaked secrets</td><td><code>.env</code> files are git-ignored; only <code>.env.example</code> templates are committed; production uses a separate database and secret</td><td><code>.gitignore</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 10 ============ -->
+<h2><span class="n">10</span>Testing</h2>
+<p>The backend is verified by <b>136 automated checks</b> in six suites. Each suite starts its own copy of the server, creates temporary users and data in the real database, runs the checks through the real HTTP interface, and then <b>deletes everything it created</b>.</p>
+<table>
+  <thead><tr><th style="width:14%">Suite</th><th style="width:10%">Checks</th><th>What it proves</th></tr></thead>
+  <tbody>
+    <tr><td>Step 10</td><td>16</td><td>Test catalogue: public reading, admin-only changes, validation, partial updates, soft delete</td></tr>
+    <tr><td>Step 11</td><td>24</td><td>Addresses and bookings: ownership, server-side totals (a faked total is ignored), privacy between patients, cancellation rules</td></tr>
+    <tr><td>Step 12</td><td>31</td><td>Admin and collector workflow: assignment, collector privacy, strict status order, patient tracking</td></tr>
+    <tr><td>Step 13</td><td>31</td><td>Reports: upload rules, file validation, size limit, private download, headers</td></tr>
+    <tr><td>Step 17</td><td>16</td><td>Hardening: security headers, rate limits, cookie flags, startup checks, strict database TLS</td></tr>
+    <tr><td>Step 18</td><td>18</td><td>Creating collectors: permissions, validation, forced role, hashed storage, new collector can work</td></tr>
+  </tbody>
+</table>
+<p>Run any suite with <code>node scripts/test-step12.js</code> (from the <code>server</code> folder). The frontend is checked by a production build and a linter; its screens were exercised by hand through the full journey.</p>
+<div class="note"><b>Why tests matter here.</b> After each change, earlier suites were re-run to catch accidental breakage. Tests caught one real bug this way (a map link that showed coordinates as text) before it could reach users.</div>
+
+<!-- ============ 11 ============ -->
+<h2 class="page-break"><span class="n">11</span>Deployment</h2>
+<table>
+  <thead><tr><th style="width:18%">Part</th><th style="width:22%">Where</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Database</td><td>Neon (PostgreSQL)</td><td>A <b>separate production project</b> from the practice database. Created with <code>node db/migrate.js</code>.</td></tr>
+    <tr><td>API</td><td>Render web service</td><td>Root folder <code>server</code>; build <code>npm install</code>; start <code>npm start</code>; health check <code>/health</code>.</td></tr>
+    <tr><td>Website</td><td>Vercel</td><td>Root folder <code>client</code>; <code>client/vercel.json</code> forwards <code>/api/*</code> to the API and makes page refreshes work.</td></tr>
+    <tr><td>Code</td><td>GitHub (private)</td><td>Pushing to the main branch triggers automatic redeploys.</td></tr>
+  </tbody>
+</table>
+
+<h3>Settings (names only; values are secret)</h3>
+<table>
+  <thead><tr><th style="width:24%">Where</th><th style="width:24%">Name</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Render</td><td><code>DATABASE_URL</code></td><td>Connection string to the production database</td></tr>
+    <tr><td>Render</td><td><code>JWT_SECRET</code></td><td>Long random secret, different from the one used locally</td></tr>
+    <tr><td>Render</td><td><code>NODE_ENV</code></td><td><code>production</code> (turns on secure cookies and stricter checks)</td></tr>
+    <tr><td>Render</td><td><code>CLIENT_URL</code></td><td>The website's address, for the cross-origin rule</td></tr>
+    <tr><td>Vercel</td><td><code>VITE_API_URL</code></td><td><code>/api</code> (so the browser uses the forwarding rule)</td></tr>
+  </tbody>
+</table>
+<h3>Going live checklist</h3>
+<ol>
+  <li>Create the production database; run <code>node db/migrate.js</code> against it.</li>
+  <li>Create the real admin with <code>node db/create-user.js</code> and a strong, unique password.</li>
+  <li>Deploy the API; check <code>/health</code> and <code>/health/db</code>.</li>
+  <li>Deploy the website; point <code>CLIENT_URL</code> at it.</li>
+  <li>Log in as admin, add tests, create collectors from the <b>Collectors</b> page.</li>
+</ol>
+<div class="note warn"><b>Free-tier reality.</b> The free API sleeps after about 15 minutes of inactivity, so the first request can take up to a minute. Free tiers carry no uptime guarantee and limited backups. This is ideal for learning and demonstrations, but <b>not for real patients' medical data</b> until the project moves to paid hosting with backups and the privacy rules that apply (for example India's DPDP Act) have been reviewed.</div>
+
+<!-- ============ 12 ============ -->
+<h2><span class="n">12</span>Project structure and running locally</h2>
+<pre>diagnostic-website/
+├── client/                     React website (Vite + Tailwind)
+│   ├── src/
+│   │   ├── pages/              Login, Register, Dashboard, BookTest,
+│   │   │                       Admin, AdminTests, AdminCollectors, Collector
+│   │   ├── api.js              all backend calls
+│   │   ├── AuthContext.jsx     who is logged in
+│   │   ├── ProtectedRoute.jsx  page gates by role
+│   │   └── Layout.jsx, Status.jsx, format.js, ui.js
+│   └── vercel.json             /api forwarding + page refresh support
+├── server/                     Express API
+│   ├── index.js                app setup, security, routes mounted
+│   ├── src/routes/             auth, tests, addresses, bookings,
+│   │                           reports, admin, collector
+│   ├── src/middleware/auth.js  requireAuth, requireRole
+│   ├── db/                     schema.sql, migrate.js, create-user.js,
+│   │                           seed-tests.js, index.js (connection)
+│   └── scripts/                the six automated test suites
+└── docs/                       this document</pre>
+
+<h3>Run it on your computer</h3>
+<pre>1. Create a free Neon database; copy its connection string.
+2. In server/, copy .env.example to .env and fill in DATABASE_URL,
+   JWT_SECRET (generate one) and CLIENT_URL=http://localhost:5173
+3. cd server  →  npm install  →  node db/migrate.js
+   node db/create-user.js "Your Name" you@example.com A-Strong-Pass1 admin
+   node db/seed-tests.js            (optional sample tests)
+4. npm run dev                      (API on http://localhost:5000)
+5. In a second terminal: cd client  →  npm install  →  npm run dev
+6. Open http://localhost:5173</pre>
+
+<!-- ============ 13 ============ -->
+<h2 class="page-break"><span class="n">13</span>Limitations and future work</h2>
+<p>An honest list of what this version does <b>not</b> do, and what to build next. Knowing these is a strength when presenting the project.</p>
+<table>
+  <thead><tr><th style="width:30%">Limitation today</th><th>Possible improvement</th></tr></thead>
+  <tbody>
+    <tr><td>No email or SMS notifications</td><td>Notify patients when a collector is assigned and when the report is ready (Nodemailer, Twilio).</td></tr>
+    <tr><td>No "forgot password"</td><td>Email a one-time reset link; add an admin password reset for collectors.</td></tr>
+    <tr><td>No online payment</td><td>Add Razorpay or Stripe at booking time.</td></tr>
+    <tr><td>Reports live in the database</td><td>Move PDFs to a private bucket (Supabase Storage or S3) with short-lived signed links once volume grows.</td></tr>
+    <tr><td>Collectors cannot be deactivated or edited from the site</td><td>Add edit, disable and reset-password actions.</td></tr>
+    <tr><td>Lists are not paginated</td><td>Add paging and search to the admin booking list as data grows.</td></tr>
+    <tr><td>Rate limits are kept in memory of one server</td><td>Use a shared store such as Redis if the API is scaled to several servers.</td></tr>
+    <tr><td>Time slots are free-form</td><td>Offer fixed slots with a per-collector capacity and service-area (pincode) checks.</td></tr>
+    <tr><td>Frontend has no automated tests</td><td>Add component and end-to-end tests (Vitest, Playwright).</td></tr>
+    <tr><td>Free-tier hosting, no compliance review</td><td>Paid hosting, backups, audit logging and a legal review before handling real medical data.</td></tr>
+    <tr><td>Admin accounts only from the terminal</td><td>Deliberate for safety; could be replaced by an invite flow with extra confirmation.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 14 ============ -->
+<h2><span class="n">14</span>Questions you may be asked</h2>
+<div class="qa"><div class="q">Why did you build login yourself instead of using Firebase or Auth0?</div>
+<div>To understand and control how authentication works, and to keep patient data in our own database. The trade-off is more code to maintain and secure; a managed service would be quicker to launch.</div></div>
+<div class="qa"><div class="q">Why a SQL database?</div>
+<div>The data is naturally connected: a booking links a patient, an address, a collector and several tests. PostgreSQL's foreign keys, constraints and transactions make invalid data impossible to store, which matters for medical records.</div></div>
+<div class="qa"><div class="q">How do you stop a patient from seeing someone else's report?</div>
+<div>Every query is filtered by the logged-in user's ID, and the download route checks ownership. A stranger gets "not found", so the record's existence is not even revealed. Tests cover exactly this case.</div></div>
+<div class="qa"><div class="q">What if someone edits the page in the browser to change the price?</div>
+<div>It has no effect. The browser sends only test IDs; the server looks up the prices and computes the total itself.</div></div>
+<div class="qa"><div class="q">Why is the token in a cookie and not in localStorage?</div>
+<div>An httpOnly cookie cannot be read by JavaScript, so even a malicious script on the page could not steal the login. The cookie is also Secure and SameSite=Lax in production.</div></div>
+<div class="qa"><div class="q">Why does the website call <code>/api</code> instead of the API address directly?</div>
+<div>Calling a different site makes the login cookie a third-party cookie, which many browsers (especially Safari) block. Forwarding through the website's own address keeps it first-party and reliable.</div></div>
+<div class="qa"><div class="q">How do you know it works?</div>
+<div>136 automated checks run against a real server and database with temporary data, plus a build and lint for the frontend and a manual walk-through of the full journey with all three roles.</div></div>
+<div class="qa"><div class="q">Could this handle real patients today?</div>
+<div>Not yet. It is built with sound security practices, but free hosting lacks backups, uptime guarantees and compliance review. Those would be addressed before real use (Section 13).</div></div>
+<div class="qa"><div class="q">What would you build next?</div>
+<div>Notifications (email/SMS), password reset, online payments, and moving report files to private cloud storage.</div></div>
+
+<!-- ============ 15 ============ -->
+<h2><span class="n">15</span>Glossary</h2>
+<table class="plain">
+  <tbody>
+    <tr><td style="width:22%"><b>API</b></td><td>The list of requests the backend understands, such as "log me in" or "create a booking".</td></tr>
+    <tr><td><b>Authentication</b></td><td>Proving who you are (logging in). <b>Authorization</b> is what you are then allowed to do.</td></tr>
+    <tr><td><b>Hash</b></td><td>A one-way scramble of a password. It can be checked but not reversed.</td></tr>
+    <tr><td><b>JWT</b></td><td>A signed note saying who you are and your role. Any change to it breaks the signature.</td></tr>
+    <tr><td><b>Cookie (httpOnly)</b></td><td>A small value the browser stores and sends automatically; httpOnly means page scripts cannot read it.</td></tr>
+    <tr><td><b>Middleware</b></td><td>A small function that runs before the route code and can pass the request on or stop it.</td></tr>
+    <tr><td><b>Foreign key</b></td><td>A column that points to a row in another table, enforced by the database.</td></tr>
+    <tr><td><b>Transaction</b></td><td>A group of database changes that all succeed or are all undone.</td></tr>
+    <tr><td><b>Migration</b></td><td>A script that creates or changes the database structure in a repeatable way.</td></tr>
+    <tr><td><b>CORS</b></td><td>The browser rule about which websites may call which API.</td></tr>
+    <tr><td><b>IDOR</b></td><td>A flaw where changing an ID in a request reveals another person's data.</td></tr>
+    <tr><td><b>SQL injection</b></td><td>An attack that hides database commands inside normal-looking input; prevented by placeholders.</td></tr>
+    <tr><td><b>Soft delete</b></td><td>Hiding a record instead of removing it, so history stays intact.</td></tr>
+    <tr><td><b>State machine</b></td><td>A fixed set of states with allowed moves between them, like the booking status path.</td></tr>
+    <tr><td><b>Single-page application</b></td><td>A website that loads once and then swaps screens without reloading.</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
