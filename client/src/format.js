@@ -1,8 +1,4 @@
-PS C:\Users\bhavy\Desktop\diagnostic-website> git remote add origin https://github.com/bhavy11/diagnostic-website.git
->> git branch -M main
->> git push -u origin main
-error: src refspec main does not match any
-error: failed to push some refs to 'https://github.com/bhavy11/diagnostic-website.git'// Small display helpers, shared by every page
+// Small display helpers, shared by every page
 
 // 350 -> "₹350.00"   (the API sends money as text like "350.00")
 export function money(value) {
