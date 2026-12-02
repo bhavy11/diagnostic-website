@@ -11,6 +11,7 @@ export default function AdminTests() {
   const [form, setForm] = useState(emptyTest)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [importing, setImporting] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -41,6 +42,23 @@ export default function AdminTests() {
 
   function handleChange(event) {
     setForm({ ...form, [event.target.name]: event.target.value })
+  }
+
+  // Adds about 90 common tests in one go. Tests that already exist are never changed.
+  async function importStandard() {
+    if (!window.confirm('Add about 90 common lab tests with placeholder prices? Tests you already have are not changed, and you can edit every price afterwards.')) return
+    setError('')
+    setNotice('')
+    setImporting(true)
+    try {
+      const result = await api('/admin/tests/standard-catalogue', { method: 'POST' })
+      setNotice(`Added ${result.added} new tests (${result.alreadyThere} were already in your catalogue). Please review the prices: they are placeholders.`)
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setImporting(false)
+    }
   }
 
   async function addTest(event) {
@@ -80,6 +98,18 @@ export default function AdminTests() {
 
       {error && <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
+
+      <section className="rounded-lg border border-teal-200 bg-teal-50 p-5">
+        <h2 className="font-semibold text-teal-900">Standard test catalogue</h2>
+        <p className="mt-1 text-sm text-teal-900">
+          Add about 90 common lab tests: blood studies, diabetes, heart, thyroid, liver, kidney, vitamins, infections, hormones, health packages and more.
+          Tests you already have are never changed. <strong>The prices are placeholders, so please set your own.</strong>
+        </p>
+        <button onClick={importStandard} disabled={importing}
+          className="mt-3 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+          {importing ? 'Adding tests...' : 'Add standard catalogue'}
+        </button>
+      </section>
 
       <form onSubmit={addTest} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
         <h2 className="font-semibold">Add a test</h2>

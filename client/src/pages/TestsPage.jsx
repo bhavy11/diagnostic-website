@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { compareCategories } from '../categories'
 import TestCard, { TestCardSkeleton } from '../components/TestCard'
 import Icon from '../icons'
 import { useTests } from '../store'
@@ -25,7 +26,7 @@ export default function TestsPage() {
     setParams(next, { replace: true })
   }
 
-  const categories = useMemo(() => [...new Set(tests.map((t) => t.category).filter(Boolean))].sort(), [tests])
+  const categories = useMemo(() => [...new Set(tests.map((t) => t.category).filter(Boolean))].sort(compareCategories), [tests])
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase()

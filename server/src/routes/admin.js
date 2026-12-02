@@ -1,5 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const { importStandardTests } = require('../../db/standard-tests');
 const db = require('../../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 
@@ -55,6 +56,18 @@ router.post('/collectors', async (req, res) => {
     res.status(201).json({ collector: result.rows[0] });
   } catch (err) {
     if (err.code === '23505') return res.status(409).json({ message: 'an account with this email already exists' });
+    console.error(err.message);
+    res.status(500).json({ message: 'something went wrong' });
+  }
+});
+
+// POST /admin/tests/standard-catalogue: add the standard list of common tests.
+// Tests that already exist are left exactly as they are (your edited prices are safe).
+router.post('/tests/standard-catalogue', async (req, res) => {
+  try {
+    const result = await importStandardTests((sql, params) => db.query(sql, params));
+    res.json(result);
+  } catch (err) {
     console.error(err.message);
     res.status(500).json({ message: 'something went wrong' });
   }

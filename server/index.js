@@ -92,6 +92,21 @@ app.use((err, req, res, next) => {
 
 // 6. Start listening for requests on the chosen port
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+
+async function start() {
+  // Bring the database structure up to date first (safe to repeat; set SKIP_AUTO_MIGRATE=true to turn off)
+  if (process.env.SKIP_AUTO_MIGRATE !== 'true') {
+    try {
+      await require('./db/ensure-schema')();
+      console.log('Database structure is up to date.');
+    } catch (err) {
+      console.error('Could not prepare the database structure:', err.message);
+      process.exit(1);
+    }
+  }
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+start();

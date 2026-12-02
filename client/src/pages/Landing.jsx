@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { homePathFor, useAuth } from '../auth'
+import { compareCategories } from '../categories'
 import HeroArt from '../components/HeroArt'
 import TestCard, { TestCardSkeleton } from '../components/TestCard'
 import Icon from '../icons'
@@ -30,6 +31,18 @@ const FAQS = [
   { q: 'Who can see my reports?', a: 'Only you and the lab team who prepare them. Your password is stored in scrambled form, and nobody can read it.' },
 ]
 
+// Featured on the home page, in this order (matched by name; any that do not exist are skipped)
+const POPULAR_NAMES = [
+  'Full Body Checkup',
+  'Complete Blood Count (CBC)',
+  'HbA1c (Glycated Hemoglobin)',
+  'Lipid Profile',
+  'Thyroid Profile (T3, T4, TSH)',
+  'Liver Function Test (LFT)',
+  'Kidney Function Test (KFT)',
+  'Vitamin D (25-OH)',
+]
+
 // Soft background colours for the category icons (full class names so Tailwind includes them)
 const TINTS = [
   'bg-rose-50 text-rose-600',
@@ -53,8 +66,10 @@ export default function Landing() {
   tests.forEach((t) => {
     if (t.category) categoryCounts.set(t.category, (categoryCounts.get(t.category) || 0) + 1)
   })
-  const categories = [...categoryCounts.entries()]
-  const popular = tests.slice(0, 8)
+  const categories = [...categoryCounts.entries()].sort((a, b) => compareCategories(a[0], b[0]))
+  const byName = new Map(tests.map((t) => [t.name, t]))
+  const curated = POPULAR_NAMES.map((name) => byName.get(name)).filter(Boolean)
+  const popular = curated.length >= 4 ? curated : tests.slice(0, 8) // fall back to the first few if the usual ones are not in the catalogue
 
   function search(event) {
     event.preventDefault()
