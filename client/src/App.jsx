@@ -4,6 +4,7 @@ import Layout from './Layout'
 import ProtectedRoute from './ProtectedRoute'
 import SiteLayout from './SiteLayout'
 import StoreProvider from './StoreProvider'
+import Account from './pages/Account'
 import Admin from './pages/Admin'
 import AdminCollectors from './pages/AdminCollectors'
 import AdminTests from './pages/AdminTests'
@@ -32,6 +33,10 @@ export default function App() {
               <Route element={<ProtectedRoute roles={['user']} />}>
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+              </Route>
+              {/* any logged-in person: who am I + Log out (this is how phone users log out) */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/account" element={<Account />} />
               </Route>
               <Route path="/book" element={<Navigate to="/tests" replace />} />
             </Route>

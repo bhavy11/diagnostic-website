@@ -5,7 +5,7 @@ import AuthShell from '../components/AuthShell'
 import { buttonClass, inputClass } from '../ui'
 
 export default function Login() {
-  const { user, login } = useAuth()
+  const { user, login, sessionExpired } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next')) // where to go after logging in (e.g. back to checkout)
@@ -37,6 +37,11 @@ export default function Login() {
       subtitle="Log in to book tests and see your reports."
       footer={<>New here? <Link to={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="font-semibold text-teal-700 hover:underline">Create an account</Link></>}
     >
+      {sessionExpired && (
+        <p role="status" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Your session has ended. Please log in again to continue.
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium" htmlFor="email">Email</label>

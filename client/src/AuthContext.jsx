@@ -6,6 +6,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true) // true while we check "am I already logged in?"
   const [loggedOut, setLoggedOut] = useState(false) // true after the person chose to log out
+  const [sessionExpired, setSessionExpired] = useState(false) // true when the server ended the session
 
   // Runs once when the app opens: does the browser still hold a valid login cookie?
   useEffect(() => {
@@ -15,10 +16,22 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false))
   }, [])
 
+  // api.js announces it when the server says "not logged in" on a page that needs a login.
+  // Sign the person out here; ProtectedRoute then sends them to the login page.
+  useEffect(() => {
+    function onSessionEnded() {
+      setUser(null)
+      setSessionExpired(true)
+    }
+    window.addEventListener('auth:expired', onSessionEnded)
+    return () => window.removeEventListener('auth:expired', onSessionEnded)
+  }, [])
+
   async function login(email, password) {
     const data = await api('/auth/login', { method: 'POST', body: { email, password } })
     setUser(data.user)
     setLoggedOut(false)
+    setSessionExpired(false)
     return data.user
   }
 
@@ -28,13 +41,18 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    await api('/auth/logout', { method: 'POST' })
-    setUser(null)
-    setLoggedOut(true)
+    try {
+      await api('/auth/logout', { method: 'POST' })
+    } finally {
+      // Even if the request failed (for example no internet), leave the logged-in screens now
+      setUser(null)
+      setLoggedOut(true)
+      setSessionExpired(false)
+    }
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, loggedOut, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, loggedOut, sessionExpired, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   )

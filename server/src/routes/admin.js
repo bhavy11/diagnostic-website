@@ -1,6 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { importStandardTests } = require('../../db/standard-tests');
+const { importStandardTests, replaceWithStandardTests } = require('../../db/standard-tests');
 const db = require('../../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 
@@ -61,11 +61,25 @@ router.post('/collectors', async (req, res) => {
   }
 });
 
-// POST /admin/tests/standard-catalogue: add the standard list of common tests.
-// Tests that already exist are left exactly as they are (your edited prices are safe).
+// GET /admin/tests: EVERY test, including hidden ones (the public /tests list shows only active ones)
+router.get('/tests', async (req, res) => {
+  const result = await db.query(
+    `SELECT id, name, description, price, preparation, category, is_active
+     FROM tests ORDER BY name`
+  );
+  res.json({ tests: result.rows });
+});
+
+// POST /admin/tests/standard-catalogue            -> add the standard tests that are missing
+// POST /admin/tests/standard-catalogue {replace:true} -> also HIDE every test that is not in the standard list
+// Tests that already exist keep their price. Hidden tests can be shown again. Everything runs as one all-or-nothing unit.
 router.post('/tests/standard-catalogue', async (req, res) => {
   try {
-    const result = await importStandardTests((sql, params) => db.query(sql, params));
+    const replace = !!req.body && req.body.replace === true;
+    const result = await db.transaction((client) => {
+      const query = (sql, params) => client.query(sql, params);
+      return replace ? replaceWithStandardTests(query) : importStandardTests(query);
+    });
     res.json(result);
   } catch (err) {
     console.error(err.message);

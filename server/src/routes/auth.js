@@ -37,7 +37,7 @@ router.post('/register', async (req, res) => {
     const result = await db.query(
       `INSERT INTO users (name, email, phone, password_hash)
        VALUES ($1, $2, $3, $4)
-       RETURNING id, name, email, role`,
+       RETURNING id, name, email, phone, role`,
       [name, email.toLowerCase(), phone || null, passwordHash]
     );
 
@@ -78,7 +78,7 @@ router.post('/login', async (req, res) => {
     });
     res.cookie('token', token, cookieOptions);
 
-    res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+    res.json({ user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role } });
   } catch (err) {
     console.error(err.message);
     res.status(500).json({ message: 'something went wrong' });
@@ -93,7 +93,12 @@ router.post('/logout', (req, res) => {
 
 // GET /auth/me: who am I? (protected by the requireAuth gatekeeper)
 router.get('/me', requireAuth, async (req, res) => {
-  const result = await db.query('SELECT id, name, email, role FROM users WHERE id = $1', [req.user.id]);
+  const result = await db.query('SELECT id, name, email, phone, role FROM users WHERE id = $1', [req.user.id]);
+  if (result.rows.length === 0) {
+    // The account was deleted but the browser still holds its cookie: end that session
+    res.clearCookie('token', cookieOptions);
+    return res.status(401).json({ message: 'account no longer exists' });
+  }
   res.json({ user: result.rows[0] });
 });
 

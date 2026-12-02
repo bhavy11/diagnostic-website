@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { homePathFor, useAuth } from '../auth'
 import Icon from '../icons'
 import { useCart } from '../store'
+import Avatar from './Avatar'
 import Logo from './Logo'
 
 // The search box used in the header (desktop and mobile)
@@ -41,9 +42,12 @@ export default function Header() {
   const { count } = useCart()
   const navigate = useNavigate()
   const onHome = useLocation().pathname === '/' // the landing page already has a big search box
+  const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
+    setLoggingOut(true)
     await logout()
+    setLoggingOut(false)
     navigate('/')
   }
 
@@ -63,10 +67,19 @@ export default function Header() {
               Staff area
             </Link>
           )}
+
           {user ? (
-            <button onClick={handleLogout} className="hidden rounded-full px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 md:inline-block">
-              Log out
-            </button>
+            <>
+              {/* desktop: who is logged in + Log out */}
+              <Link to="/account" className="hidden items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-medium text-slate-700 hover:bg-slate-100 md:inline-flex" title="My account">
+                <Avatar name={user.name} />
+                <span className="max-w-[8rem] truncate">{user.name.split(' ')[0]}</span>
+              </Link>
+              <button onClick={handleLogout} disabled={loggingOut}
+                className="hidden rounded-full px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60 md:inline-block">
+                {loggingOut ? 'Logging out...' : 'Log out'}
+              </button>
+            </>
           ) : (
             <>
               <Link to="/login" className="hidden rounded-full px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 md:inline-block">
@@ -77,6 +90,7 @@ export default function Header() {
               </Link>
             </>
           )}
+
           <Link to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'test' : 'tests'}`} className="relative ml-1 rounded-full p-2 text-slate-700 hover:bg-slate-100">
             <Icon name="cart" className="h-6 w-6" />
             {count > 0 && (
@@ -85,6 +99,13 @@ export default function Header() {
               </span>
             )}
           </Link>
+
+          {/* phone: tap the avatar to reach the account page and Log out */}
+          {user && (
+            <Link to="/account" aria-label="My account" className="ml-1 md:hidden">
+              <Avatar name={user.name} size="h-9 w-9 text-sm" />
+            </Link>
+          )}
         </nav>
       </div>
       {!onHome && (

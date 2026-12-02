@@ -2,6 +2,15 @@
 // Vite exposes variables that start with VITE_ as import.meta.env.VITE_...
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
+// A "not logged in" (401) reply on a page that needs a login means the session ended (it lasts 7 days).
+// Tell the rest of the app so it can sign the person out cleanly and send them to the login page.
+// Logging in itself and the "am I logged in?" check answer 401 normally, so they are left alone.
+function reportIfSessionEnded(path, status) {
+  if (status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/me') && !path.startsWith('/auth/logout')) {
+    window.dispatchEvent(new Event('auth:expired'))
+  }
+}
+
 export async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(API_URL + path, {
     method,
@@ -18,6 +27,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
 
   if (!res.ok) {
+    reportIfSessionEnded(path, res.status)
     const error = new Error(data?.message || 'Something went wrong. Please try again.')
     error.status = res.status
     throw error
@@ -41,7 +51,10 @@ export async function uploadPdf(path, file, query = {}) {
   } catch {
     // no body
   }
-  if (!res.ok) throw new Error(data?.message || 'Upload failed. Please try again.')
+  if (!res.ok) {
+    reportIfSessionEnded(path, res.status)
+    throw new Error(data?.message || 'Upload failed. Please try again.')
+  }
   return data
 }
 
@@ -49,7 +62,10 @@ export async function uploadPdf(path, file, query = {}) {
 // to the backend, so we fetch it ourselves and hand the bytes to the browser as a download.
 export async function downloadFile(path, fileName) {
   const res = await fetch(API_URL + path, { credentials: 'include' })
-  if (!res.ok) throw new Error('Could not download the file.')
+  if (!res.ok) {
+    reportIfSessionEnded(path, res.status)
+    throw new Error('Could not download the file.')
+  }
   const url = URL.createObjectURL(await res.blob())
   const link = document.createElement('a')
   link.href = url

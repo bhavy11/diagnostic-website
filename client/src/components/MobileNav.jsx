@@ -1,26 +1,26 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { homePathFor, useAuth } from '../auth'
+import { useAuth } from '../auth'
 import Icon from '../icons'
 import { useCart } from '../store'
 import { money } from '../format'
 
-// The app-style tab bar at the bottom of phone screens
+// The app-style tab bar at the bottom of phone screens.
+// Guests see: Home, Tests, Cart, Log in. Patients also get Bookings and an Account tab (where Log out lives).
 export function MobileNav() {
   const { user } = useAuth()
   const { count } = useCart()
 
-  const accountTo = user ? homePathFor(user.role) : '/login'
-  const accountLabel = !user ? 'Log in' : user.role === 'user' ? 'Bookings' : 'Staff'
   const tabs = [
     { to: '/', label: 'Home', icon: 'home', end: true },
     { to: '/tests', label: 'Tests', icon: 'beaker' },
     { to: '/cart', label: 'Cart', icon: 'cart', badge: count },
-    { to: accountTo, label: accountLabel, icon: 'user' },
+    ...(user?.role === 'user' ? [{ to: '/dashboard', label: 'Bookings', icon: 'document' }] : []),
+    user ? { to: '/account', label: 'Account', icon: 'user' } : { to: '/login', label: 'Log in', icon: 'user' },
   ]
 
   return (
     <nav aria-label="Quick navigation" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white md:hidden">
-      <ul className="grid grid-cols-4">
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((tab) => (
           <li key={tab.label}>
             <NavLink

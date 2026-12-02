@@ -153,4 +153,23 @@ async function importStandardTests(query) {
   return { added, categorised, total: standardTests.length, alreadyThere: standardTests.length - added };
 }
 
-module.exports = { standardTests, importStandardTests };
+// Makes the standard catalogue THE catalogue:
+//   - hides every test that is not in the standard list (hidden, not erased: old bookings keep them, and they can be shown again)
+//   - shows again any standard test that had been hidden
+//   - adds every standard test that is missing
+// Prices of tests that already exist are never changed. Run it inside a transaction so it is all-or-nothing.
+async function replaceWithStandardTests(query) {
+  const names = standardTests.map((t) => t[0]);
+  const hidden = await query(
+    'UPDATE tests SET is_active = FALSE WHERE is_active = TRUE AND NOT (name = ANY($1::text[])) RETURNING id',
+    [names]
+  );
+  const shown = await query(
+    'UPDATE tests SET is_active = TRUE WHERE is_active = FALSE AND name = ANY($1::text[]) RETURNING id',
+    [names]
+  );
+  const imported = await importStandardTests(query);
+  return { ...imported, hidden: hidden.rowCount, shownAgain: shown.rowCount };
+}
+
+module.exports = { standardTests, importStandardTests, replaceWithStandardTests };
