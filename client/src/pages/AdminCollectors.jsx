@@ -92,7 +92,7 @@ export default function AdminCollectors() {
         {notice && <p role="status" className="rounded bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
 
         <button type="submit" disabled={busy}
-          className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60">
+          className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">
           {busy ? 'Creating...' : 'Create collector'}
         </button>
       </form>

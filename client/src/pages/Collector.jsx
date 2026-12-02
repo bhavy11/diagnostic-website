@@ -73,7 +73,7 @@ export default function Collector() {
 
             <p className="text-sm text-slate-700">{b.line1}, {b.city} {b.pincode}</p>
             <a href={b.maps_url} target="_blank" rel="noreferrer"
-              className="mt-2 inline-block rounded-md border border-teal-600 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50">
+              className="mt-2 inline-block rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50">
               Open in Maps
             </a>
 
@@ -89,7 +89,7 @@ export default function Collector() {
             <div className="mt-4">
               {b.status === 'COLLECTOR_ASSIGNED' && (
                 <button onClick={() => setStatus(b, 'ON_THE_WAY')} disabled={busyId === b.id}
-                  className="w-full rounded-md bg-teal-600 px-4 py-3 font-medium text-white hover:bg-teal-700 disabled:opacity-60 sm:w-auto">
+                  className="w-full rounded-md bg-teal-700 px-4 py-3 font-medium text-white hover:bg-teal-800 disabled:opacity-60 sm:w-auto">
                   I'm on my way
                 </button>
               )}

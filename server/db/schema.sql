@@ -75,3 +75,6 @@ ALTER TABLE reports ADD COLUMN IF NOT EXISTS content_type VARCHAR(50);
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS file_size    INTEGER;
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS file_data    BYTEA;
 CREATE INDEX IF NOT EXISTS idx_reports_booking ON reports(booking_id);
+
+-- Step 19: optional category for each test (e.g. 'Diabetes', 'Heart'). Powers the store's filters.
+ALTER TABLE tests ADD COLUMN IF NOT EXISTS category VARCHAR(60);

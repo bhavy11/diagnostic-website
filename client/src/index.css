@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  /* When something scrolls into view (keyboard focus, anchors), leave room for the sticky header
+     above it and the tab bar + "View cart" bar below it, so it is never hidden behind them */
+  scroll-padding-top: 8rem;
+  scroll-padding-bottom: 10rem;
+}
+
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/* Horizontal scrolling rows (category chips) without a visible scrollbar */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Keep fixed bars clear of the iPhone home indicator */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* A visible focus ring for keyboard users everywhere */
+:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

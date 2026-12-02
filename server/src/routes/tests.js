@@ -14,7 +14,7 @@ function parseId(value) {
 // GET /tests: public list of active tests
 router.get('/', async (req, res) => {
   const result = await db.query(
-    'SELECT id, name, description, price, preparation FROM tests WHERE is_active = TRUE ORDER BY name'
+    'SELECT id, name, description, price, preparation, category FROM tests WHERE is_active = TRUE ORDER BY name'
   );
   res.json({ tests: result.rows });
 });
@@ -25,7 +25,7 @@ router.get('/:id', async (req, res) => {
   if (!id) return res.status(400).json({ message: 'invalid id' });
 
   const result = await db.query(
-    'SELECT id, name, description, price, preparation FROM tests WHERE id = $1 AND is_active = TRUE',
+    'SELECT id, name, description, price, preparation, category FROM tests WHERE id = $1 AND is_active = TRUE',
     [id]
   );
   if (result.rows.length === 0) return res.status(404).json({ message: 'test not found' });
@@ -34,15 +34,18 @@ router.get('/:id', async (req, res) => {
 
 // POST /tests: add a test (admin only)
 router.post('/', adminOnly, async (req, res) => {
-  const { name, description, price, preparation } = req.body;
+  const { name, description, price, preparation, category } = req.body;
   if (!name || price === undefined || Number.isNaN(Number(price)) || Number(price) < 0) {
     return res.status(400).json({ message: 'name and a valid price are required' });
   }
+  if (category !== undefined && String(category).trim().length > 60) {
+    return res.status(400).json({ message: 'category must be 60 characters or fewer' });
+  }
   try {
     const result = await db.query(
-      `INSERT INTO tests (name, description, price, preparation)
-       VALUES ($1, $2, $3, $4) RETURNING *`,
-      [name, description || null, price, preparation || null]
+      `INSERT INTO tests (name, description, price, preparation, category)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [name, description || null, price, preparation || null, category ? String(category).trim() : null]
     );
     res.status(201).json({ test: result.rows[0] });
   } catch (err) {
@@ -57,9 +60,12 @@ router.put('/:id', adminOnly, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) return res.status(400).json({ message: 'invalid id' });
 
-  const { name, description, price, preparation, is_active } = req.body;
+  const { name, description, price, preparation, is_active, category } = req.body;
   if (price !== undefined && (Number.isNaN(Number(price)) || Number(price) < 0)) {
     return res.status(400).json({ message: 'price must be a number, 0 or more' });
+  }
+  if (category !== undefined && String(category).trim().length > 60) {
+    return res.status(400).json({ message: 'category must be 60 characters or fewer' });
   }
   try {
     const result = await db.query(
@@ -68,9 +74,11 @@ router.put('/:id', adminOnly, async (req, res) => {
          description = COALESCE($2, description),
          price       = COALESCE($3, price),
          preparation = COALESCE($4, preparation),
-         is_active   = COALESCE($5, is_active)
-       WHERE id = $6 RETURNING *`,
-      [name ?? null, description ?? null, price ?? null, preparation ?? null, is_active ?? null, id]
+         is_active   = COALESCE($5, is_active),
+         category    = COALESCE($6, category)
+       WHERE id = $7 RETURNING *`,
+      [name ?? null, description ?? null, price ?? null, preparation ?? null, is_active ?? null,
+       category === undefined ? null : String(category).trim(), id]
     );
     if (result.rows.length === 0) return res.status(404).json({ message: 'test not found' });
     res.json({ test: result.rows[0] });

@@ -3,7 +3,7 @@ import { api } from '../api'
 import { money } from '../format'
 import { inputClass } from '../ui'
 
-const emptyTest = { name: '', price: '', description: '', preparation: '' }
+const emptyTest = { name: '', price: '', category: '', description: '', preparation: '' }
 
 export default function AdminTests() {
   const [tests, setTests] = useState(null)
@@ -48,7 +48,13 @@ export default function AdminTests() {
     await run(async () => {
       await api('/tests', {
         method: 'POST',
-        body: { name: form.name, price: Number(form.price), description: form.description || undefined, preparation: form.preparation || undefined },
+        body: {
+          name: form.name,
+          price: Number(form.price),
+          category: form.category || undefined,
+          description: form.description || undefined,
+          preparation: form.preparation || undefined,
+        },
       })
       setForm(emptyTest)
     }, 'Test added.')
@@ -81,9 +87,10 @@ export default function AdminTests() {
           <input name="name" required placeholder="Test name" className={`${inputClass} sm:col-span-2`} value={form.name} onChange={handleChange} />
           <input name="price" required type="number" min="0" step="0.01" placeholder="Price (₹)" className={inputClass} value={form.price} onChange={handleChange} />
         </div>
+        <input name="category" maxLength={60} placeholder="Category, e.g. Diabetes, Heart, Thyroid (optional)" className={inputClass} value={form.category} onChange={handleChange} />
         <input name="description" placeholder="Short description (optional)" className={inputClass} value={form.description} onChange={handleChange} />
         <input name="preparation" placeholder="Preparation, e.g. Fast for 8 hours (optional)" className={inputClass} value={form.preparation} onChange={handleChange} />
-        <button type="submit" className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">Add test</button>
+        <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">Add test</button>
       </form>
 
       {tests === null && !error && <p className="text-slate-500">Loading...</p>}
@@ -92,13 +99,15 @@ export default function AdminTests() {
           <div key={test.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="min-w-0 flex-1">
               <p className="font-medium">{test.name}</p>
-              <p className="text-sm text-slate-500">Current price: {money(test.price)}</p>
+              <p className="text-sm text-slate-500">
+                Current price: {money(test.price)}{test.category ? ` · ${test.category}` : ' · no category'}
+              </p>
             </div>
             <input type="number" min="0" step="0.01" aria-label={`New price for ${test.name}`} placeholder="New price"
               className="w-28 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
               value={prices[test.id] ?? ''} onChange={(e) => setPrices({ ...prices, [test.id]: e.target.value })} />
             <button onClick={() => savePrice(test)} disabled={!prices[test.id]}
-              className="rounded-md border border-teal-600 px-3 py-1.5 text-sm text-teal-700 hover:bg-teal-50 disabled:opacity-40">
+              className="rounded-md border border-teal-700 px-3 py-1.5 text-sm text-teal-700 hover:bg-teal-50 disabled:opacity-40">
               Save price
             </button>
             <button onClick={() => hide(test)} className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50">

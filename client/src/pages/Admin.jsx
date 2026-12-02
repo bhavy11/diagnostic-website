@@ -101,7 +101,7 @@ export default function Admin() {
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map(([value, label]) => (
           <button key={value} onClick={() => setFilter(value)}
-            className={`rounded-full border px-3 py-1 text-sm ${filter === value ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-300 bg-white hover:bg-slate-100'}`}>
+            className={`rounded-full border px-3 py-1 text-sm ${filter === value ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white hover:bg-slate-100'}`}>
             {label}
           </button>
         ))}
@@ -143,7 +143,7 @@ export default function Admin() {
                       {collectors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                     <button onClick={() => assign(b)} disabled={!picks[b.id] || busy}
-                      className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+                      className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50">
                       {b.collector_id ? 'Reassign' : 'Assign'}
                     </button>
                   </>
@@ -151,13 +151,13 @@ export default function Admin() {
 
                 {b.status === 'SAMPLE_COLLECTED' && (
                   <button onClick={() => markReceived(b)} disabled={busy}
-                    className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+                    className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50">
                     Mark received in lab
                   </button>
                 )}
 
                 {canUpload && (
-                  <label className={`cursor-pointer rounded-md border border-teal-600 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50 ${busy ? 'opacity-50' : ''}`}>
+                  <label className={`cursor-pointer rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50 ${busy ? 'opacity-50' : ''}`}>
                     {busy ? 'Uploading...' : b.status === 'REPORT_READY' ? 'Upload another report (PDF)' : 'Upload report (PDF)'}
                     <input type="file" accept="application/pdf" className="hidden" disabled={busy}
                       onChange={(e) => uploadReport(b, e)} />
