@@ -99,6 +99,14 @@ async function start() {
     try {
       await require('./db/ensure-schema')();
       console.log('Database structure is up to date.');
+      // A nearly empty catalogue (fewer than 10 tests ever created) gets the standard tests once.
+      // Adds only; never hides or deletes, and later admin changes are not undone.
+      const db = require('./db');
+      const { rows } = await db.query('SELECT COUNT(*)::int AS n FROM tests');
+      if (rows[0].n < 10) {
+        const added = await require('./db/standard-tests').importStandardTests((s, p) => db.query(s, p));
+        console.log('Catalogue was almost empty; standard tests added:', JSON.stringify(added));
+      }
     } catch (err) {
       console.error('Could not prepare the database structure:', err.message);
       process.exit(1);
