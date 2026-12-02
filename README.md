@@ -8,6 +8,8 @@ Created by **Bhavya Lakhara** ([github.com/bhavy11](https://github.com/bhavy11))
 
 ![The public storefront landing page](docs/images/storefront-landing.png)
 
+**Watch on YouTube:** [youtube.com/shorts/NHuFcnQ7wNk](https://youtube.com/shorts/NHuFcnQ7wNk)
+
 **Demo video (phone view, about 2 minutes):** [marketing/HomeLab-Demo.mp4](marketing/HomeLab-Demo.mp4) follows one booking from the patient to the admin, the collector, the lab and back to the patient. It uses made-up demo people only.
 
 ## Built with agentic AI
